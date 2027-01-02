@@ -16,7 +16,7 @@ import {
   TrashIcon,
   TypeIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Button,
   Card,
@@ -125,6 +125,7 @@ export const ColumnList = ({
   })
 
   const [filterString, setFilterString] = useState<string>('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const isTableEntity = isTableLike(selectedTable)
   const tableConstraintSource = isTableEntity ? selectedTable : undefined
   const primaryKeyColumns = getPrimaryKeyColumnNames(tableConstraintSource)
@@ -148,6 +149,7 @@ export const ColumnList = ({
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="w-full lg:w-52">
           <Input
+            ref={searchInputRef}
             size="tiny"
             placeholder="Search for a column"
             icon={<SearchIcon />}
@@ -224,7 +226,10 @@ export const ColumnList = ({
                     <NoSearchResults
                       withinTableCell
                       searchString={filterString}
-                      onResetFilter={() => setFilterString('')}
+                      onResetFilter={() => {
+                        setFilterString('')
+                        searchInputRef.current?.focus()
+                      }}
                     />
                   </TableCell>
                 </TableRow>
